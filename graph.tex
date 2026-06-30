@@ -1,0 +1,203 @@
+\documentclass[uplatex,dvipdfmx]{jsarticle}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[cache=false]{minted}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[dvipdfmx]{hyperref}
+\usepackage{pxjahyper}
+\usepackage{tikz}
+
+\usetikzlibrary{graphs, positioning, arrows.meta}
+
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+
+\setminted{
+  fontsize=\small,
+  breaklines=true,
+  frame=lines,
+  bgcolor=bg
+}
+
+\hypersetup{
+    colorlinks=true,
+}
+
+
+\title{グラフ理論}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{enumerate}
+    \item 木とは\\
+          木は根と葉からなる植物であることは周知の事実ではあると思うが競技プログラミングの文脈での「木」にも根や葉が存在する。
+          以下に例を示しながら説明する。
+
+          \begin{center}
+              \begin{tikzpicture}[every node/.style={circle, draw, minimum size=6mm}]
+                  \node (A) at (2,0) {1};
+                  \node (B) at (0,-2) {2};
+                  \node (C) at (4,-2) {3};
+                  \node (D) at (-1,-4) {4};
+                  \node (E) at (1,-4) {5};
+                  \node (F) at (4,-4) {6};
+                  \node (G) at (3,-6) {7};
+                  \node (H) at (4,-6) {8};
+                  \node (I) at (5,-6) {9};
+
+                  \draw (A) -- (B);
+                  \draw (A) -- (C);
+                  \draw (D) -- (B) -- (E);
+                  \draw (C) -- (F);
+                  \draw (H) -- (F) -- (G);
+                  \draw (F) -- (I);
+              \end{tikzpicture}
+          \end{center}
+          この図は根が1で葉が4,5,7,8,9であるような木である。プログラミングでの文脈では基本上に根を書き下に葉を書いていくことが多い。
+          ここで1の子は2と3、逆に2と3の親は1のように呼ぶ。また、つないでる線のことを枝と言い根や葉以外の点を節点という。
+    \item グラフとは\\
+          グラフとはおそらく多くの人が思い浮かべるようなものではなく頂点と辺が存在するようなものである。もっと言えば木にループを追加してもいいのがグラフである。
+          逆に木は特殊なグラフであり、すべての頂点がただ一つの道を通ってつながっているグラフであると言える。
+          以下に具体例を示す。\\
+          \begin{center}
+              \begin{tikzpicture}[
+                      node distance=2cm and 2cm,
+                      vertex/.style={circle, draw=black, fill=blue!10, thick, minimum size=8mm, font=\sffamily\bfseries},
+                      edge/.style={draw=black, thick}
+                  ]
+
+                  \node[vertex] (v1) at (0, 2) {1};
+                  \node[vertex] (v2) at (2, 2) {2};
+                  \node[vertex] (v5) at (1, 0) {5};
+                  \node[vertex] (v3) at (4, 2) {3};
+                  \node[vertex] (v4) at (5, 0) {4};
+                  \node[vertex] (v6) at (7, 0) {6};
+
+                  \path[edge] (v1) -- (v5);
+                  \path[edge] (v1) -- (v2);
+                  \path[edge] (v2) -- (v5);
+                  \path[edge] (v2) -- (v3);
+                  \path[edge] (v3) -- (v4);
+                  \path[edge] (v4) -- (v5);
+                  \path[edge] (v4) -- (v6);
+
+              \end{tikzpicture}
+          \end{center}
+          ここまでは構造の説明をしてきたが正直この構造に対して何をしなきゃいけないかを知らなければ何をすればいいのかわからないと思うのでアルゴリズムの説明を聞きながらここまでの話を振り返ってほしい。
+    \item dfs(深さ優先探索)とは\\
+          dfsとはdepth first searchの略で日本語では深さ優先探索という。グラフでは辺の先に頂点がありその頂点の先にさらにグラフがありという風につながっているがこれをある頂点から見ていくときにその頂点についてるすべての辺を見てから次に行くのではなく、
+          頂点からつながっている任意の辺を見てその辺を見たらその次にその先の頂点についてる辺を見て…というのを繰り返して頂点についてる辺をすべて探索するのを優先するのではなくつながっている頂点をすべて探索するのを優先する探索法である。
+          辺を見る順番は基本辺の番号の小さい順に見ることが多い。しかしどの順に見ようが計算量は変化しないので適当に始めていい。\\
+          dfsでの探索順の画像などは割愛するが適宜VisuAlgoなどを調べて確認してほしい。
+
+    \item bfs(幅優先探索)とは\\
+          bfsとはbreadth first searchの略で日本語では幅優先探索という。dfsとは違い、breadth、つまり幅を優先して探索するのだがdfsではより先の頂点を見るようにしていたところを
+          bfsでは多くの辺を先に見ることを優先する。つまり、1つの頂点を見たらその頂点に存在しているすべての辺を見てから次に行くことになる。
+          dfsと同じで見る順番によっての計算量変化はないので任意の頂点から始めてよいが簡単のため基本頂点1から開始することが多い。
+
+    \item グラフの受け取り方\\
+          いつもであれば受け取り方とかは教えなくてもできると思っているため書いていなかったがグラフに関してはかなりテンプレのような形で存在しているためその受け取り方を下に記す。
+          \begin{minted}{python}
+            #頂点数と辺の数を受け取る
+            N,M = map(int,input().split())
+            graph = [[] for _ in range(N)]
+            for _ in range(M):
+                #つながっている頂点を受け取る
+                u,v = map(int,input().split())
+                graph[u].append(v)
+                graph[v].append(u)
+
+		  \end{minted}
+    \item bfs,dfsの実装方法\\
+          主に二種類あるがまずは再帰関数を用いた方法を紹介する。
+          \begin{minted}{python}
+            def dfs(graph,now,vis):
+            for nxt in graph[now]:
+            if (vis[nxt]):
+                continue
+            vis[nxt] = True
+            dfs(graph,nxt,vis)
+
+            #bfsは再帰関数での実装は非推奨
+            #性質上再帰関数では実装しづらいため
+          \end{minted}
+          こちらの方法の方が実装しやすく理解しやすいと思うがメモリの観点や実行速度の観点からどちらにせよ非推奨である。
+          次にqueueやstackを利用した方法を紹介する。ここまででqueueやstackの話を言っていなかったためqueueやstackの構造についての説明から入ろう。
+          queueを思い浮かべる上で飲食店やらテーマパークなどで行列に並んだことはあるだろうか。その行列を思い浮かべたとき一番最初に並び始めた人が一番最初に施設に入れるだろう。
+          これと同じようにqueueでは一番最初に入った要素が一番最初に出てくるような構造体である。\\
+          それとは対照的にstackでは一番最初に入った要素が一番最後に出てくるような構造体である。日常世界で例えるのであれば本を積み重ねたものが近いだろうか。
+          本を積み重ねたものでは最後に積み重ねたものを一番最初に取り出すと思う。それと同じような感じで出せるのがこの構造体である。\\
+          このstackとqueueを組み合わせたようなものがdequeである。dequeでは前からも後ろからも追加出来てかつ削除もできる。つまりこの構造体を使えばqueueをstackも使えることになる。
+          なのでこのdequeの使い方を下に記す。
+          \begin{minted}{python}
+            from collections import deque
+            dq = deque()
+            dq.append(elem) #dequeの右側に要素を追加 計算量O(1)
+            dq.appendleft(elem) #dequeの左側に要素を追加 計算量O(1)
+            c = dq.pop() #dequeの一番右側の要素を削除、返り値は削除した要素 計算量O(1)
+            c = dq.popleft() #dequeの一番左側の要素を削除、返り値は削除した要素　計算量O(1)
+          \end{minted}
+          ここでqueueやstackを用いた実装法という話をしていたがqueueやstackでどう実装するか気になっている人もいるだろう。
+          先にネタバレするならばqueueを用いてbfs,stackを用いてdfsを実装する。以下に実装例を示す。
+          \begin{minted}{python}
+            from collections import deque
+            dq = deque()
+            #bfs
+            dq.append(0) #開始地点の頂点番号
+            while len(dq):
+                now = dq.popleft()
+                for nxt in graph[now]:
+                    if vis[nxt]:
+                        continue
+                    vis[nxt] = True
+                    dq.append(nxt)
+            
+            #dfs
+            dq.append(0)
+            while len(dq):
+                now = dq.pop()
+                for nxt in graph[now]:
+                    if vis[nxt]:
+                        continue
+                    vis[nxt] = True
+                    dq.append(nxt)
+          \end{minted}
+          以上のようにして実装をすればdfs,bfsをする問題を解ける。
+          追記:dfs,bfsはどちらも計算量$O(NM)$か$O(N+M)$である。
+    \item dfs,bfsの練習問題\\
+          \href{https://atcoder.jp/contests/abc454/tasks/abc454_c}{ABC454 C Straw Millionaire}\\
+          \href{https://atcoder.jp/contests/atc001/tasks/dfs_a}{ATC001 A 深さ優先探索}\\
+          \href{https://atcoder.jp/contests/abc291/tasks/abc291_e}{ABC291 E Find Permutations}\\
+    \item Dijkstra法\\
+          Dijkstra法とはある頂点から別の頂点までの最短経路の長さ(およびその通り方)を求めるアルゴリズムである。
+          Dijkstra法を用いる問題のグラフはたいてい重み付きのグラフである(有向か無向かによらず使える)
+          読み方はダイクストラ法である。以下に実装例を示す。
+          \begin{minted}{python}
+            import heapq
+            l = []
+            heapq.heapify(l)
+            #距離と起点を入れる先に入れるものを距離にする
+            heapq.heappush([0,0])
+            while len(l):
+                d,now = heapq.heappop(l)
+                if (d!=dist[nxt]):
+                    continue
+                for nxt,weight in graph[now]:
+                    if (dist[nxt] > dist[now]+weight):
+                        dist[nxt] = dist[now]+weight
+                        heapq.heappush(l,[dist[nxt],nxt])
+
+          \end{minted}
+          Dijkstra法ではその頂点に行ける最小のコストを保持し、その最小のコストと現在見ている辺との差を見てもし最小であれば変更してそこからの辺について再計算する
+          ような方法をとっている。また、heapqを用いることで現在のなかで一番コストが一番小さいところから探索することで後で小さいところが出てくることがなくなりよって
+          全ての頂点に対して最短経路を求めることができる。計算量は$O(N+M)\log{N}$です。
+
+    \item Dijkstra法の問題\\
+          \href{https://atcoder.jp/contests/abc362/tasks/abc362_d}{ABC362 D Shortest Path 3}
+
+\end{enumerate}
+
+\end{document}

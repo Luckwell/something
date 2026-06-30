@@ -1,0 +1,67 @@
+\documentclass[uplatex,dvipdfmx]{jsarticle}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[cache=false]{minted}
+\usepackage{xcolor}
+\usepackage[dvipdfmx]{hyperref}
+\usepackage{pxjahyper}
+
+
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+
+\setminted{
+  fontsize=\small,
+  breaklines=true,
+  frame=lines,
+  bgcolor=bg
+}
+
+\hypersetup{
+    colorlinks=true,
+}
+
+\title{全探索とbit全探索}
+\author{}
+\date{}
+
+\begin{document}
+    \maketitle
+    \begin{enumerate}
+        \item 全探索とは\\
+        全てのあり得る状況について調べる手法。例えば変化する部分が$K$個あってそれぞれが$N$個の状態をとるときN*N*N*...*Nで$O(N^K)$の計算量になる。全探索は、問題の規模が小さい場合や、他の効率的なアルゴリズムが見つからない場合に有効な手法である。\\
+        \item bit全探索とは\\
+        bit全探索は、全探索の一種で、すべての変化する部分があるかないの2種類しかない特殊な場合を考える。\\
+        例として集合$\{a, b, c\}$の部分集合を列挙する場合に、bit全探索を用いると以下のように列挙される。
+        \begin{minted}{python}
+            000 -> {}
+            001 -> {c}
+            010 -> {b}
+            011 -> {b, c}
+            100 -> {a}
+            101 -> {a, c}
+            110 -> {a, b}
+            111 -> {a, b, c}
+        \end{minted}
+        この計算量は$O(2^N)$であり、$N \leq 20$程度までの問題であれば使える手法である。
+        以下にbit全探索の実装例は以下の通り
+        \begin{minted}{python}
+            for bit in range(1<<N):
+                for i in range(N):
+                    if bit & (1<<i):
+                        #あるときにする処理
+                #全体に対して処理
+        \end{minted}
+        この時$2^N$の中で$N$回処理しているため計算量は$O(N 2^N)$である\\
+        例題 \href{https://atcoder.jp/contests/abc358/tasks/abc358_c}{ABC358 C}
+        \item (おまけ) 順列全探索とは\\
+        順列全探索は全探索のなかでも状態数が順列で表せるときに使える。例えばN個の数の並べ方は$N!$あるのでそれ全てを考えるなら順列全探索を使える。\\
+        順列全探索は順列の大きくなる速度がとても速いためO(N!)が使えるのはせいぜい$N \leq 10$程度である。pythonでは次のように実装することが多い\\\\
+        \begin{minted}{python}
+            import itertools
+            l = [] #ここに並べる要素を書き出す
+            for perm in itertools.permutations(l):
+                #一つ一つの場合に対する処理
+        \end{minted}
+    \end{enumerate}
+\end{document}

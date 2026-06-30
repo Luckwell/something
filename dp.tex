@@ -1,0 +1,118 @@
+\documentclass[uplatex,dvipdfmx]{jsarticle}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[cache=false]{minted}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[dvipdfmx]{hyperref}
+\usepackage{pxjahyper}
+\usepackage{tikz}
+
+\usetikzlibrary{graphs, positioning, arrows.meta}
+
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+
+\setminted{
+  fontsize=\small,
+  breaklines=true,
+  frame=lines,
+  bgcolor=bg
+}
+
+\hypersetup{
+    colorlinks=true,
+    urlcolor=cyan
+}
+
+
+\title{動的計画法}
+\author{}
+\date{}
+
+\begin{document}
+    \maketitle
+    \begin{enumerate}
+
+        \item 動的計画法とは\\
+              動的計画法とは問題を部分問題に分けて考えることで問題をある程度簡単にする方法である。
+              英語ではDynamic Programmingと呼ばれるためたいていdpという略称で知られている。\\
+              以下にdpの例を示す。\\
+              \begin{itemize}
+                \item 等比/等差数列などの数列
+                \item 累積和
+                \item 繰り返し二乗法 等々$\dots$
+              \end{itemize}
+              ここで数列は多くの人が高校(あるいは中学)で学んでいると思うし累積和は今までに解説してきているため大丈夫だと思うが繰り返し二乗法とはなにかを知っている人は多くないと思う。
+              繰り返し二乗法とは簡単にいえばある数の累乗をする際にdpを用いることで$N$を累乗の肩の数として$O(logN)$で求めるアルゴリズムのことであるが、Pythonはデフォルトでそれを行う関数を持っているため割愛する。
+              dpをより理解するために累積和の例をとってdpの説明をする。累積和ではそこまでのすべての和を求めるようなアルゴリズムであったのは覚えているだろうか。
+              つまり累積和では前の項までをすべて足してそれを次の項にしているといえる。この時dp配列として次のような式が成り立つ。
+              \[dp_{i} = \sum_{j=0}^{i}A_j\]
+              ただこの計算をすると計算量として$O(N^2)$かかってしまうがそれを\[dp_i = dp_{i-1}+A_i\]という計算式に変えることで$O(N)$で求められるようにしたわけだ。
+              こういう前まで求まっていれば後ろも決まるようなときにdpを使うことが多い。
+
+            
+        \item dpの種類\\
+              一般的にdpにはいろいろな種類がある。木dp,桁dp,配るdp$\dots$。上げればきりがないためここですべてのdpについて解説する予定はないがもし興味がある人は調べるとよいと思う。
+        
+        \item dpの練習問題\\
+              正直今回のテーマで実装例とか話しても仕方ないため手っ取り早く練習問題を解くことで理解してもらいたいと思う。\\
+              \href{https://atcoder.jp/contests/abc240/tasks/abc240_c}{ABC240 C Jumping Takahashi}\\
+              \href{https://atcoder.jp/contests/abc438/tasks/abc438_d}{ABC438 D Tail of Snake}\\
+              \href{https://atcoder.jp/contests/abc178/tasks/abc178_d}{ABC178 D Redistribution}
+        
+        \item 練習問題の解説\\
+        \begin{enumerate}
+            \item ABC240 C Jumping Takahashi\\
+                  この問題では$k$回飛んだあとにどこの座標にいられるかを考えもしこれが$X$を超えるならば
+                  高橋君は正の方向にしか飛べないため$k+1$回目以降に$X$にいることができないことがわかる。
+                  また、$k$回目にいるところから$a$または$b$正方向に進んだところにしか$k+1$回目にいることができないことを考えれば
+                  次のようなdp配列を構築可能である。
+                  \begin{equation}
+                    \notag
+                    dp_{0,k} = 
+                    \begin{cases}
+                        true & if k=0\\
+                        false & otherwise
+                    \end{cases} 
+                    dp_{i,k} = 
+                    \begin{cases}
+                        true & if dp_{i-1,k-a} or dp_{i-1,k-b}\\
+                        false & otherwise
+                    \end{cases}
+                  \end{equation}
+                  このdp配列を用いれば$dp_{N,X}$の真偽値によって到達可能かどうかがわかる。
+
+            \item ABC438 D Taile of Snake\\
+                  この問題では次のような長さN+1のdp配列を考える
+                  \begin{equation}
+                    \notag
+                    \begin{cases}
+                        dp_{A,0} = 0, dp_{A,i} = dp_{A,i-1}+A_i & (i \geq 1)\\
+                        dp_{B,1} = 0, dp_{B,i} = \max{(dp_{B,i-1},dp_{A,i-1})}+B_i & (i\geq2)\\
+                        dp_{C,2} = 0, dp_{C,i} = \max{(dp_{C,i-1},dp_{B,i-1})}+C_i & (i\geq3)
+                    \end{cases}
+                  \end{equation}
+                  以上のようなdp配列を作ればこの問題ではA$\to$B$\to$Cの順番でのみ区切ることが可能であるため
+                  $dp_{C,N}$が求める答えになることがわかる。
+
+            \item ABC178 D Redistribution\\
+                  総和がSとなるような配列の数を考えたとき配列の一つの要素が3以上である必要があることから
+                  少なくとも総和がS-3となるような配列の数と同じだけは必ず存在することがわかり、
+                  また、配列の最後の要素の数で場合分けすれば総和がSとなるような配列の数は
+                  総和がS-3以下となるような配列の数の総和と同じになることがわかる。
+                  すると以下のようなdpが正当化される。
+                  \begin{equation}
+                    \notag
+                    dp_{i} = dp_{i-3}+dp_{i-4}+\dots+dp_0
+                  \end{equation}
+                  このdp配列を構築できれば$dp_S$が答えになる。dpのi項目の計算に$O(i)$かかるためこの問題の計算量は
+                  $O(S^2)$であることがわかる。\\
+                  補題1:数学的に解けばこの問題を$O(S)$で解ける。また、dp配列の構築方法を少し変えればdpでも$O(S)$で解ける。\\
+                  補題2:かなり発展的な事項にはなるが$O(\log{S})$で解くことができる。
+
+            
+        \end{enumerate}
+        
+    \end{enumerate}
+\end{document}

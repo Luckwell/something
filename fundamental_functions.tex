@@ -1,0 +1,96 @@
+\documentclass[uplatex]{jsarticle}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[cache=false]{minted}
+\usepackage{xcolor}
+
+
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+
+\setminted{
+  fontsize=\small,
+  breaklines=true,
+  frame=lines,
+  bgcolor=bg
+}
+
+
+
+\title{競プロでよく使う標準ライブラリ}
+\author{}
+\date{}
+
+\begin{document}
+    \maketitle
+    \begin{enumerate}
+        \item list\\
+        listは配列と呼ばれる構造体。構造体のk番目へのアクセスや末尾への追加を$O(1)$で行える。よく使うメンバ関数とその計算量は以下の通り
+        \begin{minted}{python}
+            l = [] #初期化
+            l.append(elem) #配列の末尾に要素を追加 (O(1))
+            l.sort() #配列の内部を昇順にソートする(O(NlogN))
+            l.pop() #配列の末尾を削除する(また、その削除された値が返り値としてでる)(O(1))
+            len(l) #配列内の要素の個数を返す (O(1))
+        \end{minted}
+        \item set\\
+        setは重複のない要素の集合を表す。要素の追加、削除、検索を$O(1)$で行える。よく使うメンバ関数とその計算量は以下の通り
+        \begin{minted}{python}
+            s = set() #初期化
+            s.add(elem) #要素を追加 (O(1))
+            s.remove(elem) #要素を削除 (O(1))
+            elem in s #要素が存在するかを判定 (O(1))
+        \end{minted}
+        \item dict\\
+        dictはキーと値のペアを格納する連想配列。キーを使って値にアクセスしたり、キーと値のペアを追加したり削除したりできる。よく使うメンバ関数とその計算量は以下の通り
+        \begin{minted}{python}
+            d = {} #初期化
+            d[key] = value #キーと値のペアを追加 (O(1))
+            del d[key] #キーに対応するペアを削除 (O(1))
+            key in d #キーが存在するかを判定 (O(1))
+        \end{minted}
+        \item heapq\\
+        heapqは優先度付きキューを実装したモジュール。最小値や最大値を取り出す操作を$O(logN)$で行える。よく使う関数とその計算量は以下の通り
+        \begin{minted}{python}
+            import heapq
+            h = [] #初期化
+            heapq.heapify(h) #リストをヒープに変換 (O(N))
+            heapq.heappush(h, elem) #要素を追加 (O(logN))
+            heapq.heappop(h) #最小値を取り出す (O(logN))
+            heapq.heapify_max(h) #リストを最大ヒープに変換 (O(N))
+            heapq.heappop_max(h) #最大値を取り出す (O(logN))
+            heapq.heappush_max(h, elem) #要素を追加 (O(logN))
+        \end{minted}
+        \item input\\
+        inputは標準入力から文字列を受け取る関数。競プロでよく使う書き方は以下の通り
+        \begin{minted}{python}
+            s = input() #標準入力から文字列を受け取る
+            n = int(input()) #標準入力から整数を受け取る
+            a, b = map(int, input().split()) #標準入力からスペース区切りの整数を複数受け取る
+            A = list(map(int, input().split())) #標準入力からスペース区切りの整数をリストとして受け取る
+        \end{minted}
+        \item for\\
+        for文は繰り返し処理を行うための構文。競プロでよく使う書き方は以下の通り
+        \begin{minted}{python}
+            for i in range(n): #0からn-1までの整数を順にiに代入して繰り返す
+                #処理
+            for elem in iterable: #iterableの要素を順にelemに代入して繰り返す
+                #処理
+            for key, value in dict.items(): #辞書のキーと値を順にkeyとvalueに代入して繰り返す
+                #処理
+        \end{minted}
+        \item bit演算子\\
+        コンピューター内部では整数は2進法で扱われている。2進法での一桁のことをbitと言い、そのbitについての演算を行う演算子としてbit演算子がある。\\
+        bit演算子にはAND,OR,XOR,bit shiftなどがあるが特にその4つを競プロでは使う。\\
+        ANDはどちらも1の時のみ1を返す、ORはどちらも0の時のみ0を返、XORはどちらか片方が1の時だけに1を返す演算子である。Pythonでは以下のように使う\\
+        \begin{minted}{python}
+            a & b #AND演算 全てのbitについて行う
+            a | b #OR演算
+            a ^ b #XOR演算
+            a << b #a を左にb bit shiftする
+            #bit shiftはその名の通り内部の数値をずらすことである。空いてしまった場所には０をうめる
+            a >> b #aを右にb bit shiftする
+        \end{minted}
+
+    \end{enumerate}
+\end{document}

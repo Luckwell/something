@@ -1,0 +1,76 @@
+\documentclass[dvipdfmx,uplatex]{jsarticle}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage[cache=false]{minted}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[dvipdfmx]{hyperref}
+\usepackage{pxjahyper}
+
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+
+\setminted{
+    fontsize=\small,
+    breaklines=true,
+    frame=lines,
+    bgcolor=bg
+}
+
+\hypersetup{
+    colorlinks=true,
+}
+
+
+\title{累積和}
+\author{}
+\date{}
+
+
+
+\begin{document}
+    \maketitle
+    累積和とは\\
+    累積和は結局のところ数列$A_i$に対して新しい数列$B_i = \displaystyle \sum_{k=0}^iA_k$を作ることである。\\
+    競プロでは基本最初に何もたされていない状態である0を最初に追加しておくことで便利になることが多いのでよくそうされている。
+    累積和作成のプログラムの例は以下の通り\\
+    \begin{minted}{python}
+        A = [3,2,4,5,7,5,9] #任意の数列
+        cum = [0]*(len(A)+1)
+        for i in range(len(A)):
+            cum[i+1] = cum[i]+A[i]
+    \end{minted}
+    これの活用方法が重要なのでそれを下に書いていく。
+    \begin{enumerate}
+        \item Prefix Sum\\
+        問題として$i$番目から$j$番目の総和を$Q$回聞いてくる問題を考えよう。\\
+        この時$1\leq i,j \leq N$としたとき普通に$A_i+A_{i+1}+...+A_j$を毎回計算していると$1$回の質問に対して計算量として$O(N)$かかる。
+        すると$Q$回質問に答えようとすると全体として$O(NQ)$となってしまい、$1 \leq N,Q \leq 3 \times 10^5$などの制限の時にTLEしてしまう。\\
+        そこで累積和を先に計算しておき(計算量として$O(N)$)その後累積和の数列$B$について$B_{j+1}-B_i$を行うと$\displaystyle \sum_{k=0}^{j}A_k - \sum_{k=0}^{i-1}A_k$を行うことと同じなので、
+        結果的に$\displaystyle \sum_{k=i}^{k=j}A_i$を求めることができる。この計算には定数時間($O(1)$)で求められるため全体としても$O(N+Q)$でこの問題が解くことができる。\\
+        例題 \href{https://atcoder.jp/contests/tessoku-book/tasks/math_and_algorithm_ai}{鉄則本A06}
+        \item imos法\\
+        問題として$K$枚の絨毯がありその絨毯がそれぞれ座標$i$から$j$までの床を覆っている時に任意の座標$x$には絨毯が何枚重なっているかを$Q$回聞いてくる問題を考えよう。\\
+        問題の条件として$1\leq i,j \leq N$,$1 \leq N,Q,K \leq 3 \times 10^5$であった時にクエリのたびにその座標にいくつあるかを考えようとしたときK枚の絨毯がその座標の上にあるかどうかを考える(具体的には$i\leq x \leq j$を満たすかを考えればいい)と、
+        1回のクエリごとにK枚の絨毯がどこにあるかを考えるため計算量として$O(K)$かかってしまい、Q回の質問で$O(QK)$かかってしまう。\\
+        ここで先に絨毯がそれぞれの座標に何枚重なっているかをもつ配列を作ることを考える。これを愚直にやろうとすると$K$枚の絨毯を1枚ずつ$i$から$j$までに1ずつ足していく操作を考えると思う。
+        この時1枚ごとに計算量は$O(N)$かかってしまい、事前計算が$O(NK)$かかることになってしまう。そうすると質問に対する回答も含めて全体で$O(NK+Q)$となりTLEする。\\
+        こういう時に事前計算の方の計算量を緩和するために使われるのがimos法である。\\
+        imos法の概要としてはまず存在するところの最初に+1,最後のすぐ後ろに-1をした配列を用意しそれに対して累積和の操作を行う(この時新しい配列を用意する必要はない)。
+        この累積和の結果が求めたかったそれぞれの座標に何枚重なっているかを持つ配列となり事前計算量を$O(N+K)$に改善することができる。\\
+        例題 \href{https://atcoder.jp/contests/abc408/tasks/abc408_c}{ABC408 C}
+        \item $n$次元累積和\\
+        今まで扱ってきた累積和はすべて1次元について考えているがこれを$n$次元に拡張することが可能。\\
+        $n$次元累積和の実装例は以下の通り\\
+        \begin{minted}{python}
+            A = [[1,3],[2,4],[3,5]] #任意の多次元配列
+            cum = [[0]*(N+1) for _ in range(K+1)] #ここで上の配列と同じ次元の配列を作る
+            #一次元の配列以外はin-lineのforを使って初期化するのが一般的　もしそうしないといろいろあってバグる
+            for i in range(K):
+                for j in range(N):
+                    cum[i+1][j+1] = cum[i+1][j] + A[i][j] + cum[i][j+1] - cum[i][j]
+        \end{minted}
+        例題 \href{https://atcoder.jp/contests/abc366/tasks/abc366_d}{ABC366 D}
+    \end{enumerate}
+\end{document}

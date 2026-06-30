@@ -1,0 +1,98 @@
+\documentclass[uplatex,dvipdfmx]{jsarticle}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[cache=false]{minted}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[dvipdfmx]{hyperref}
+\usepackage{pxjahyper}
+
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+
+\setminted{
+  fontsize=\small,
+  breaklines=true,
+  frame=lines,
+  bgcolor=bg
+}
+
+
+\hypersetup{
+    colorlinks=true,
+}
+
+\title{二分探索法}
+\author{}
+\date{}
+
+
+\begin{document}
+    \maketitle
+    \begin{itemize}
+        \item 二分探索とは\\
+        単調性がある複数の要素の配列に対して、特定の条件を満たす要素を探すのに用いられるアルゴリズム\\
+        計算量は$O(\log{N})$(証明は後ほど)\\
+        \item 単調性とは\\
+        要素の羅列において前の要素が後ろの要素に対してある条件を必ず満たすような性質のこと\\
+        例えば、ある数列が単調増加であれば、前の要素はそのあとの要素よりも小さいという性質を持つ。よく知られているものでいえば単調増加や単調減少がある。\\
+        \item 二分探索が使える問題例\\
+        一般的な問題でいえば数あてゲームなどでは二分探索が使える。
+        数あてゲームで1以上100未満の整数を当てようとしたとき、最初に1以上であることは確定していて100以上であることは絶対ありえなくなる。
+        まず50以上かどうかを聞きそうだったら75以上かどうか、そうでなかったら25以上かどうかのように半分の地点について質問していくことを繰り返していくと最終的に$k$以上$k+1$未満であるような整数$k$を見つけることができる。\\
+        
+        \item 二分探索の実装例\\
+        二分探索法の実装方法は主に二種類に分けられる。
+        \begin{enumerate}
+            \item 再帰関数を用いた方法\\
+            こちらの方法を用いたほうが直感的に書けるが、反面pythonなどの再帰関数が特に遅い言語では実行速度が著しく遅くなる恐れがある。
+            \begin{minted}{python}
+                def binary_search(array,left,right):
+                    if (right-left==1):
+                        return left
+                    mid = (left+right)//2
+                    # if (midが条件をみたすかどうか) :
+                    # 満たすならreturn binary_search(array,mid,right)
+                    # 満たさないならreturn binary_sarch(array,left,mid)
+            \end{minted}
+            \item whileループを用いた方法\\\\\\
+            \begin{minted}{python}
+                left, right = min,max #それぞれありうる最小値と最大値を代入する
+                while (right-left != 1):
+                    mid = (right-left)//2
+                     #if midが条件をみたす:
+                     # left = mid
+                     #else:
+                     # right = mid
+                #leftが求めたい答え
+            \end{minted}
+        \end{enumerate}
+        \item 二分探索問題\\
+        二分探索をもちいれば次のような問題に対する解答ができる。(ただし以下の状況であっても二分探索を必ず用いることができるわけではない)
+        \begin{enumerate}
+            \item 最小値の最大化問題
+            \item 何らかの事柄ができるような最大値を求める問題\\
+            等々…
+        \end{enumerate}
+        以下に問題の具体例を記す
+        \begin{enumerate}
+            \item \href{https://atcoder.jp/contests/abc299/tasks/abc299_d}{ABC299 D}
+            \item \href{https://atcoder.jp/contests/abc457/tasks/abc457_d}{ABC457 D}
+        \end{enumerate}
+        \item 二分探索の計算量が$O(\log{N})$であることの証明\\
+        再帰関数を用いた方法を思い出してほしい。この時探索範囲を毎回半分ずつにしていっていたと思う。
+        毎回半分にした時この探索範囲の幅が1になるのは探索回数を$K$として$\frac{N}{2^K}$が1以下の時であるはずだ。
+        ということは探索回数すなわち計算量はそれが1以下になる$K = \log_2(N)$回程度になるはずである。\\
+        計算量のbig O記法では定数は無視できるので対数の底は無視でき$O(\log{N})$と表せるわけだ。
+        \item おまけ:list上の二分探索をしてくれる標準ライブラリ\\
+        ソート済みのlistに対して二分探索を行い特定の要素が存在するかなどを確かめるために使えるライブラリが存在する。
+        \begin{minted}{python}
+            import bisect
+            l = sorted(l) #ソート済みのリスト
+            bisect.bisect_left(l,x) #O(logN)
+            #そこに要素xを入れても順序が乱れないような場所のうち最も左側のindexを返す
+            bisect.bisect_right(l,x) #O(logN)
+            #そこに要素xを入れても順序が乱れないような場所のうち最も右側のindexを返す
+        \end{minted}
+    \end{itemize}
+\end{document}
